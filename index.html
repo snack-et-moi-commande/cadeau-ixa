@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Un cadeau pour Ixa</title>
+<meta name="claude:search" content="Une carte de Noël virtuelle animée : sous la neige et une guirlande lumineuse, une enveloppe rouge scellée d'une étoile dorée s'ouvre au toucher, le bon cadeau illustré en sort avec des confettis et une petite musique de Noël jouée au carillon. Genre : e-card de Noël, carte de vœux animée, enveloppe surprise.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@1,600&family=Montserrat:wght@500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff8ea;--gold:#e9c46a;--red:#b3202c;--red2:#8f1622;--green:#1f5e3b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#1d3c6e 0%,#0f2244 45%,#081530 100%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.ground{position:fixed;left:-5%;right:-5%;bottom:-6vh;height:16vh;background:#eef4fb;border-radius:50% 50% 0 0/60% 60% 0 0;box-shadow:0 -6px 30px rgba(200,225,255,.35);z-index:0}
+.lights{position:fixed;left:0;right:0;top:0;height:60px;z-index:1;pointer-events:none}
+.lights svg{width:100%;height:100%;display:block}
+.lights circle{animation:tw 1.6s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.35}}
+</style>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="ground" aria-hidden="true"></div>
+<div class="lights" aria-hidden="true"><svg id="lights" viewBox="0 0 1000 60" preserveAspectRatio="none"></svg></div>
+
+<style>
+.stage{position:relative;z-index:2;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:64px 16px 24px;text-align:center}
+h1{margin:0;font:italic 600 clamp(34px,8vw,54px)/1.05 "Crimson Text",Georgia,serif;color:var(--gold);text-shadow:0 2px 14px rgba(233,196,106,.35);transition:opacity .5s}
+.sub{margin:-8px 0 0;font-weight:500;font-size:16px;transition:opacity .5s}
+.hint{margin:0;font-weight:600;font-size:15px;transition:opacity .4s}
+.stage.done h1,.stage.done .sub,.stage.done .hint{opacity:0}
+</style>
+<main class="stage" id="stage">
+<h1>Joyeux Noël, Ixa</h1>
+<p class="sub">Un petit cadeau t'attend…</p>
+
+<style>
+.env{--w:min(86vw,560px);position:relative;width:var(--w);height:calc(var(--w)*.64);cursor:pointer;outline:none;perspective:1400px;animation:wiggle 3.2s ease-in-out 1s infinite;transition:transform .9s cubic-bezier(.5,0,.3,1),opacity .7s}
+.env:focus-visible{box-shadow:0 0 0 4px rgba(233,196,106,.6);border-radius:12px}
+.env.open{animation:none}
+.env.away{transform:translateY(55vh) rotate(-4deg);opacity:0}
+@keyframes wiggle{0%,82%,100%{transform:rotate(0)}86%{transform:rotate(-2.5deg)}90%{transform:rotate(2.5deg)}94%{transform:rotate(-1.5deg)}}
+.lin{background:repeating-linear-gradient(45deg,#1f5e3b 0 12px,#17482d 12px 24px),#1f5e3b}
+.back{position:absolute;inset:0;border-radius:10px;box-shadow:0 24px 50px rgba(0,0,0,.5)}
+.card{position:absolute;left:5%;bottom:5%;width:90%;aspect-ratio:3/2;border-radius:6px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:2;transition:transform 1s cubic-bezier(.3,.7,.3,1)}
+.env.out .card{transform:translateY(-72%)}
+#pic{display:block;width:100%;height:100%;transform-origin:0 0;transition:transform 2s cubic-bezier(.45,0,.25,1);will-change:transform}
+.front{position:absolute;inset:0;z-index:3;pointer-events:none}
+.front svg{width:100%;height:100%;display:block}
+.to{position:absolute;left:0;right:0;bottom:11%;z-index:4;font:italic 600 clamp(22px,5vw,34px)/1 "Crimson Text",Georgia,serif;color:var(--gold);pointer-events:none;transition:opacity .4s}
+.holly{position:absolute;right:5%;bottom:6%;width:22%;z-index:4;pointer-events:none;transition:opacity .4s}
+.env.out .to,.env.out .holly{opacity:0}
+.flap{position:absolute;left:0;top:0;width:100%;height:62%;z-index:5;transform-origin:50% 0;transition:transform .7s cubic-bezier(.5,0,.3,1);transform-style:preserve-3d}
+.flap div{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 100%);backface-visibility:hidden}
+.flap .o{background:linear-gradient(180deg,#a51c27,#c42733)}
+.flap .o::after{content:"";position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(180deg,transparent 96%,var(--gold) 96%)}
+.flap .i{transform:rotateX(180deg)}
+.env.open .flap{transform:rotateX(180deg)}
+.env.flapback .flap{z-index:1}
+.seal{--s:clamp(56px,13vw,78px);position:absolute;left:50%;top:62%;width:var(--s);aspect-ratio:1;margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);z-index:6;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fbe39b,#d9a93f 55%,#9c7020);box-shadow:0 3px 8px rgba(0,0,0,.4),inset 0 -3px 6px rgba(0,0,0,.25);display:grid;place-items:center;transition:transform .35s,opacity .35s}
+.seal svg{width:60%;height:60%}
+.env.open .seal{transform:scale(1.4);opacity:0}
+.big{position:fixed;z-index:20;transition:left .9s cubic-bezier(.3,.8,.3,1),top .9s cubic-bezier(.3,.8,.3,1),width .9s cubic-bezier(.3,.8,.3,1),height .9s cubic-bezier(.3,.8,.3,1);box-shadow:0 0 0 6px rgba(233,196,106,.9),0 20px 60px rgba(0,0,0,.6);border-radius:8px;transform:none!important}
+</style>
+<div class="env" id="env" role="button" tabindex="0" aria-label="Ouvrir l'enveloppe">
+  <div class="back lin"></div>
+  <div class="card" id="card"><img id="pic" src="bon.jpg" alt="Bon pour une cure de vitamine D à Lanzarote, Playa Blanca, pour Ixa"></div>
+  <div class="front"><svg viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 0 L50 37 L0 64 Z" fill="#a11a25"/>
+    <path d="M100 0 L50 37 L100 64 Z" fill="#a11a25"/>
+    <path d="M0 64 L50 30 L100 64 Z" fill="#c02532"/>
+    <path d="M0 64 L50 30 L100 64" fill="none" stroke="#e9c46a" stroke-width=".5"/>
+    <rect x=".4" y=".4" width="99.2" height="63.2" fill="none" stroke="#e9c46a" stroke-width=".5" rx="1.5"/>
+  </svg></div>
+  <div class="to">Pour Ixa</div>
+  <svg class="holly" viewBox="0 0 120 70" aria-hidden="true">
+    <path d="M60 40 C40 20 20 25 8 18 C14 30 10 38 18 44 C26 42 32 48 34 56 C44 50 52 50 60 40Z" fill="#2f7d4a"/>
+    <path d="M60 40 C80 20 100 25 112 18 C106 30 110 38 102 44 C94 42 88 48 86 56 C76 50 68 50 60 40Z" fill="#256b3d"/>
+    <circle cx="54" cy="42" r="7" fill="#d62839"/><circle cx="66" cy="42" r="7" fill="#c0202f"/><circle cx="60" cy="33" r="7" fill="#e03442"/>
+    <circle cx="58" cy="31" r="2" fill="#fff" opacity=".7"/>
+  </svg>
+  <div class="flap"><div class="o"></div><div class="i lin"></div></div>
+  <div class="seal"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4l4.4 10.2 11 .9-8.4 7.2 2.6 10.8L20 27.3l-9.6 5.8 2.6-10.8-8.4-7.2 11-.9z" fill="#fff4d0" stroke="#9c7020" stroke-width="1"/></svg></div>
+</div>
+<p class="hint" id="hint">Touche l'enveloppe pour l'ouvrir</p>
+</main>
+
+<style>
+.after{position:fixed;left:0;right:0;bottom:max(18px,4vh);z-index:21;display:flex;justify-content:center;gap:12px;opacity:0;pointer-events:none;transition:opacity .6s .4s}
+.after.on{opacity:1;pointer-events:auto}
+button{font:600 16px Montserrat,system-ui,sans-serif;min-height:44px;padding:10px 22px;border-radius:999px;border:2px solid var(--gold);background:rgba(15,34,68,.7);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.mute{position:fixed;top:66px;right:14px;z-index:22;padding:8px 14px;font-size:14px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+</style>
+<button class="mute" id="mute" type="button" aria-pressed="false">Musique : oui</button>
+<div class="after" id="after"><button id="full" type="button">Revoir tout le bon</button><button id="again" type="button">Rejouer</button></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const env=$('env'),card=$('card'),stage=$('stage'),after=$('after'),fx=$('fx'),snow=$('snow'),muteBtn=$('mute');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const T=reduce?[0,0,0]:[380,800,1900];
+
+/* guirlande */
+const cols=['#ff4d5e','#ffd166','#4cc9f0','#7ae582','#f7a1ff'];
+let g='<path d="M0 8 Q125 46 250 10 T500 10 T750 10 T1000 8" fill="none" stroke="#1b3a2a" stroke-width="2.5"/>';
+for(let i=0;i<24;i++){const x=20+i*41,t=(x%250)/250,y=10+Math.sin(t*Math.PI)*32;g+=`<circle cx="${x}" cy="${y+8}" r="6.5" fill="${cols[i%5]}" style="animation-delay:${(i%4)*.4}s;filter:drop-shadow(0 0 6px ${cols[i%5]})"/>`;}
+$('lights').innerHTML=g;
+
+/* neige */
+const sx=snow.getContext('2d');let flakes=[];
+function sizeSnow(){const d=Math.min(2,devicePixelRatio||1);snow.width=innerWidth*d;snow.height=innerHeight*d;sx.setTransform(d,0,0,d,0,0);
+  flakes=Array.from({length:Math.round(innerWidth/7)},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*2.6,v:.4+Math.random()*1.1,p:Math.random()*6}));}
+function snowTick(){sx.clearRect(0,0,innerWidth,innerHeight);sx.fillStyle='rgba(255,255,255,.85)';
+  for(const f of flakes){f.y+=f.v;f.p+=.01;f.x+=Math.sin(f.p)*.4;if(f.y>innerHeight+5){f.y=-5;f.x=Math.random()*innerWidth;}sx.beginPath();sx.arc(f.x,f.y,f.r,0,6.283);sx.fill();}
+  requestAnimationFrame(snowTick);}
+sizeSnow();if(!reduce)requestAnimationFrame(snowTick);
+
+/* musique : Jingle Bells (domaine public) au carillon, pré-calculée en WAV pour iPhone */
+let musicOn=true,audio=new Audio(),ready=false,wantPlay=false;
+audio.loop=true;audio.preload='auto';audio.setAttribute('playsinline','');
+const N={C3:130.81,F3:174.61,G3:196,C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,C5:523.25};
+const L1=[['E4',1],['E4',1],['E4',2],['E4',1],['E4',1],['E4',2],['E4',1],['G4',1],['C4',1.5],['D4',.5],['E4',4]];
+const L2=[['F4',1],['F4',1],['F4',1.5],['F4',.5],['F4',1],['E4',1],['E4',1],['E4',.5],['E4',.5],['E4',1],['D4',1],['D4',1],['E4',1],['D4',2],['G4',2]];
+const L4=[['F4',1],['F4',1],['F4',1.5],['F4',.5],['F4',1],['E4',1],['E4',1],['E4',.5],['E4',.5],['G4',1],['G4',1],['F4',1],['D4',1],['C4',4]];
+const MEL=[...L1,...L2,...L1,...L4];
+const BASS=['C3','C3','C3','C3','F3','C3','G3','G3','C3','C3','C3','C3','F3','C3','G3','C3'];
+const BEAT=.38,BEATS=MEL.reduce((s,m)=>s+m[1],0),DUR=BEATS*BEAT+1.2;
+function schedule(ac,out){
+  const bell=(f,t,d,vol)=>{const o=ac.createOscillator(),o2=ac.createOscillator(),gn=ac.createGain();
+    o.type='sine';o.frequency.value=f*2;o2.type='triangle';o2.frequency.value=f*4.01;
+    gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(vol,t+.01);gn.gain.exponentialRampToValueAtTime(.001,t+Math.max(.5,d*1.6));
+    o.connect(gn);o2.connect(gn);gn.connect(out);o.start(t);o2.start(t);o.stop(t+d*1.6+.6);o2.stop(t+d*1.6+.6);};
+  const nb=ac.createBuffer(1,Math.floor(ac.sampleRate*.06),ac.sampleRate),nd=nb.getChannelData(0);
+  for(let i=0;i<nd.length;i++)nd[i]=(Math.random()*2-1)*(1-i/nd.length);
+  const jingle=t=>{const s=ac.createBufferSource(),hp=ac.createBiquadFilter(),gn=ac.createGain();hp.type='highpass';hp.frequency.value=6000;gn.gain.value=.12;s.buffer=nb;s.connect(hp);hp.connect(gn);gn.connect(out);s.start(t);};
+  let t=.05;const start=t;
+  for(const [n,b] of MEL){bell(N[n],t,b*BEAT,.18);t+=b*BEAT;}
+  BASS.forEach((n,i)=>{const bt=start+i*4*BEAT,o=ac.createOscillator(),gn=ac.createGain();o.type='sine';o.frequency.value=N[n];
+    gn.gain.setValueAtTime(0,bt);gn.gain.linearRampToValueAtTime(.16,bt+.02);gn.gain.exponentialRampToValueAtTime(.001,bt+4*BEAT);o.connect(gn);gn.connect(out);o.start(bt);o.stop(bt+4*BEAT+.1);});
+  for(let k=0;k<BEATS;k++){jingle(start+k*BEAT);jingle(start+k*BEAT+BEAT/2);}
+}
+function toWav(buf){const d=buf.getChannelData(0),sr=buf.sampleRate,n=d.length,ab=new ArrayBuffer(44+n*2),v=new DataView(ab);
+  const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  let peak=0;for(let i=0;i<n;i++)peak=Math.max(peak,Math.abs(d[i]));const k=peak>0?.9/peak:1;
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]*k))*32767,true);
+  return new Blob([ab],{type:'audio/wav'});}
+try{
+  const sr=22050,OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext,oc=new OAC(1,Math.ceil(sr*DUR),sr);
+  schedule(oc,oc.destination);
+  const done=b=>{audio.src=URL.createObjectURL(toWav(b));ready=true;if(wantPlay&&musicOn)audio.play().catch(()=>{});};
+  const p=oc.startRendering();if(p&&p.then)p.then(done);else oc.oncomplete=e=>done(e.renderedBuffer);
+}catch(e){}
+function startMusic(){wantPlay=true;if(!musicOn)return;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
+  if(ready){audio.currentTime=0;audio.play().catch(()=>{});}else{audio.play().catch(()=>{});}}
+function stopMusic(){wantPlay=false;audio.pause();}
+muteBtn.addEventListener('click',()=>{musicOn=!musicOn;muteBtn.textContent='Musique : '+(musicOn?'oui':'non');muteBtn.setAttribute('aria-pressed',String(!musicOn));
+  if(musicOn){if(opened){wantPlay=true;audio.play().catch(()=>{});}}else audio.pause();});
+
+/* enveloppe */
+let opened=false,timers=[];
+const pic=$('pic');let cam={s:1,x:.5,y:.5},camTimers=[];
+function applyCam(){const W=card.clientWidth,H=card.clientHeight,{s,x,y}=cam;
+  let tx=W*(.5-x*s),ty=H*(.5-y*s);tx=Math.min(0,Math.max(W*(1-s),tx));ty=Math.min(0,Math.max(H*(1-s),ty));
+  pic.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;}
+function setCam(s,x,y,d){cam={s,x,y};pic.style.transitionDuration=d+'s';applyCam();}
+function tour(){
+  if(reduce){after.classList.add('on');return;}
+  const steps=[[1900,1.9,.27,.25,2.4],[5200,2.1,.22,.71,2.4],[9000,2.2,.63,.55,2.8],[12000,3.4,.622,.565,2.4]];
+  steps.forEach(([t,sc,x,y,d])=>camTimers.push(setTimeout(()=>setCam(sc,x,y,d),t)));
+  camTimers.push(setTimeout(()=>after.classList.add('on'),15000));}
+function target(){const vw=innerWidth,vh=innerHeight,w=Math.min(vw*.92,(vh-170)*1.5,1100),h=w/1.5;return{w,h,l:(vw-w)/2,t:Math.max(70,(vh-h)/2-20)};}
+function place(){if(!card.classList.contains('big'))return;const g=target();Object.assign(card.style,{left:g.l+'px',top:g.t+'px',width:g.w+'px',height:g.h+'px'});}
+function reveal(){const r=card.getBoundingClientRect();card.style.transition='none';
+  Object.assign(card.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+  card.classList.add('big');document.body.appendChild(card);card.offsetWidth;card.style.transition='';place();
+  env.classList.add('away');stage.classList.add('done');confetti();tour();}
+function open(){if(opened)return;opened=true;startMusic();env.classList.add('open');
+  timers.push(setTimeout(()=>env.classList.add('flapback'),T[0]));
+  timers.push(setTimeout(()=>env.classList.add('out'),T[1]));
+  timers.push(setTimeout(reveal,T[2]));}
+function reset(){timers.forEach(clearTimeout);timers=[];camTimers.forEach(clearTimeout);camTimers=[];pic.style.transitionDuration='0s';cam={s:1,x:.5,y:.5};pic.style.transform='';card.classList.remove('big');card.removeAttribute('style');
+  env.insertBefore(card,env.querySelector('.front'));env.className='env';stage.classList.remove('done');after.classList.remove('on');opened=false;stopMusic();}
+env.addEventListener('click',open);
+env.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+$('again').addEventListener('click',reset);
+$('full').addEventListener('click',()=>setCam(1,.5,.5,1.6));
+addEventListener('resize',()=>{place();sizeSnow();pic.style.transitionDuration='0s';applyCam();});
+
+/* confettis */
+const ctx=fx.getContext('2d');let parts=[],raf=0;
+const cc=['#e9c46a','#d62839','#2f7d4a','#ffffff','#f4d58d'];
+function confetti(){if(reduce)return;const d=Math.min(2,devicePixelRatio||1);fx.width=innerWidth*d;fx.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0);
+  for(let i=0;i<200;i++){const s=i%2?1:-1;parts.push({x:innerWidth/2+s*innerWidth*.05,y:innerHeight*.55,vx:s*(2+Math.random()*7)+(Math.random()-.5)*3,vy:-(7+Math.random()*9),r:Math.random()*6.28,vr:(Math.random()-.5)*.3,w:6+Math.random()*7,h:4+Math.random()*5,c:cc[i%cc.length],star:i%7===0,life:0});}
+  if(!raf)raf=requestAnimationFrame(tick);}
+function starPath(r){ctx.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,rr=k%2?r*.45:r;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}ctx.closePath();ctx.fill();}
+function tick(){ctx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.y<innerHeight+30&&p.life<320);
+  for(const p of parts){p.life++;p.vy+=.22;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;
+    if(p.star)starPath(7);else ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2)));ctx.restore();}
+  raf=parts.length?requestAnimationFrame(tick):0;if(!raf)ctx.clearRect(0,0,innerWidth,innerHeight);}
+}
+</script>
+</body>
+</html>
